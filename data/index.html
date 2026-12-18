@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Download instructions and script for the TAPVid-MV multi-view 3D point tracking benchmark.">
+<title>Data — TAPVid-MV</title>
+<link rel="icon" href="../assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/mv-mark.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+@font-face {
+  font-family: "TAPVid MV";
+  src: url("../assets/barlow-condensed-mv.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+004D, U+0056;
+}
+:root {
+  --paper: #FFFFFF;
+  --ink: #1C2026;
+  --muted: #5C6470;
+  --line: #E5E7EB;
+  --card: #F8F9FA;
+  --accent: #24479B;
+  --accent-ink: #1E3E8A;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15161B;
+    --ink: #E8E6E1;
+    --muted: #9AA1AC;
+    --line: #2C303A;
+    --card: #1C1F27;
+    --accent: #7A9BE8;
+    --accent-ink: #A9C0F2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15161B;
+  --ink: #E8E6E1;
+  --muted: #9AA1AC;
+  --line: #2C303A;
+  --card: #1C1F27;
+  --accent: #7A9BE8;
+  --accent-ink: #A9C0F2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16.5px/1.65 "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2 {
+  font-family: "STIX Two Text", "Times New Roman", Georgia, serif;
+  text-wrap: balance;
+  line-height: 1.25;
+}
+header {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.back {
+  display: inline-block;
+  font-size: .9rem;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: .75rem;
+}
+.back:hover { color: var(--accent-ink); text-decoration: underline; }
+h1 { font-size: clamp(1.5rem, 3vw, 1.95rem); margin: 0 0 .35rem; font-weight: 600; }
+.subtitle { margin: 0; color: var(--muted); font-size: 1rem; }
+main { max-width: 54rem; margin: 0 auto; padding: 0 1.25rem 4.5rem; }
+section { margin-top: 2.5rem; }
+h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0 0 .85rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--line);
+}
+p { margin: 0 0 .85rem; }
+p:last-child { margin-bottom: 0; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+code {
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  font-size: .86em;
+  background: var(--card);
+  padding: .1rem .32rem;
+  border-radius: 4px;
+}
+
+.code-wrap { position: relative; margin-top: .75rem; }
+pre.code {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem 1.15rem;
+  font-size: .82rem;
+  line-height: 1.55;
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  overflow-x: auto;
+}
+.copy-btn {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  padding: .25rem .6rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font: 500 .78rem/1.3 "Source Sans 3", sans-serif;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--muted); }
+.copy-btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .94rem;
+  margin-top: .5rem;
+}
+th, td {
+  text-align: left;
+  padding: .55rem .7rem;
+  border-bottom: 1px solid var(--line);
+}
+th { font-weight: 600; color: var(--muted); font-size: .84rem; text-transform: uppercase; letter-spacing: .03em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: .86em; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  padding: 1.5rem 1.25rem 2.75rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: .85rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../">&larr; Back to TAPVid-MV</a>
+  <h1>TAPVid-MV Data Download</h1>
+  <p class="subtitle">Evaluation subsets hosted on Google Cloud Storage under <code>gs://dm-tapnet/tapvidmv/</code>.</p>
+</header>
+
+<main>
+<section id="quickstart">
+  <h2>Quick Start</h2>
+  <p>Save the script below as <code>download_tapvidmv.py</code> and run it with Python 3 (no third-party packages required). Already-downloaded files are skipped, so the script is safe to re-run.</p>
+  <div class="code-wrap">
+    <button class="copy-btn" data-copy="cmd-quickstart" type="button">Copy</button>
+    <pre class="code" id="cmd-quickstart"># Download a single subset (e.g. droid)
+python3 download_tapvidmv.py --dataset droid --output_dir ./tapvidmv
+
+# Download all seven evaluation subsets
+python3 download_tapvidmv.py --dataset all --output_dir ./tapvidmv</pre>
+  </div>
+</section>
+
+<section id="script">
+  <h2>Download Script (<code>download_tapvidmv.py</code>)</h2>
+  <p>This script fetches each subset's manifest from <code>https://storage.googleapis.com/dm-tapnet/tapvidmv/&lt;subset&gt;_file_list.txt</code> and downloads all files in parallel.</p>
+  <div class="code-wrap">
+    <button class="copy-btn" data-copy="code-script" type="button">Copy</button>
+    <pre class="code" id="code-script">#!/usr/bin/env python3
+"""Download TAPVid-MV evaluation subsets from Google Cloud Storage.
+
+Usage:
+  python3 download_tapvidmv.py --dataset droid --output_dir ./tapvidmv
+  python3 download_tapvidmv.py --dataset all --output_dir ./tapvidmv
+
+Requires: Python 3.7+ (standard library only).
+"""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE_URL = "https://storage.googleapis.com/dm-tapnet/tapvidmv"
+SUBSETS = ["droid", "egoexo4d", "harmony4d", "pace", "hi4d", "waymo", "perpetua"]
+
+
+def fetch_manifest(base_url, dataset):
+  url = f"{base_url.rstrip('/')}/{dataset}_file_list.txt"
+  with urllib.request.urlopen(url) as resp:
+    lines = [line.strip() for line in resp.read().decode("utf-8").splitlines()]
+  files = [line for line in lines if line]
+  if dataset == "perpetua":
+    files = [f[len("perpetua/"):] if f.startswith("perpetua/") else f for f in files]
+  return files
+
+
+def make_url(dataset_base_url, relative_path):
+  encoded = "/".join(urllib.parse.quote(p, safe="") for p in relative_path.split("/"))
+  return f"{dataset_base_url.rstrip('/')}/{encoded}"
+
+
+def download_file(relative_path, output_dir, dataset_base_url):
+  dest = os.path.join(output_dir, relative_path)
+  if os.path.exists(dest):
+    return relative_path, True, "skipped"
+  os.makedirs(os.path.dirname(dest), exist_ok=True)
+  url = make_url(dataset_base_url, relative_path)
+  try:
+    urllib.request.urlretrieve(url, dest)
+    return relative_path, True, "ok"
+  except urllib.error.HTTPError as e:
+    return relative_path, False, f"HTTP {e.code}"
+  except Exception as e:
+    return relative_path, False, str(e)
+
+
+def download_subset(dataset, output_root, base_url, workers):
+  files = fetch_manifest(base_url, dataset)
+  output_dir = os.path.join(output_root, dataset)
+  dataset_base_url = f"{base_url.rstrip('/')}/{dataset}"
+  print(f"[{dataset}] Downloading {len(files)} files into {output_dir}/ ...")
+
+  done = 0
+  failed = []
+  with ThreadPoolExecutor(max_workers=workers) as pool:
+    futures = [
+        pool.submit(download_file, f, output_dir, dataset_base_url)
+        for f in files
+    ]
+    for fut in as_completed(futures):
+      path, ok, msg = fut.result()
+      done += 1
+      if not ok:
+        failed.append((path, msg))
+        print(f"  [{done}/{len(files)}] FAILED {path} ({msg})", file=sys.stderr)
+      elif done % 50 == 0 or done == len(files):
+        print(f"  [{done}/{len(files)}] {path} ({msg})")
+
+  print(f"[{dataset}] Done: {len(files) - len(failed)}/{len(files)} succeeded.")
+  return failed
+
+
+def main():
+  parser = argparse.ArgumentParser(description="Download TAPVid-MV datasets.")
+  parser.add_argument(
+      "--dataset",
+      nargs="+",
+      default=["all"],
+      choices=SUBSETS + ["all"],
+      help="Subset(s) to download, or 'all' (default: all).",
+  )
+  parser.add_argument(
+      "--output_dir",
+      default="./tapvidmv",
+      help="Root directory to download subsets into (default: ./tapvidmv).",
+  )
+  parser.add_argument(
+      "--workers",
+      type=int,
+      default=8,
+      help="Parallel download threads (default: 8).",
+  )
+  parser.add_argument(
+      "--base_url",
+      default=BASE_URL,
+      help=f"Base bucket URL (default: {BASE_URL}).",
+  )
+  args = parser.parse_args()
+
+  targets = SUBSETS if "all" in args.dataset else args.dataset
+  all_failed = []
+  for dataset in targets:
+    all_failed.extend(
+        download_subset(dataset, args.output_dir, args.base_url, args.workers)
+    )
+
+  if all_failed:
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+  main()</pre>
+  </div>
+</section>
+
+<section id="subsets">
+  <h2>Subsets &amp; Manifests</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Subset</th>
+        <th>Domain</th>
+        <th class="num">Sequences</th>
+        <th class="num">Views</th>
+        <th>Manifest</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>DROID</td>
+        <td>Robot manipulation</td>
+        <td class="num">50</td>
+        <td class="num">3</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/droid_file_list.txt">droid_file_list.txt</a></td>
+      </tr>
+      <tr>
+        <td>Ego-Exo4D</td>
+        <td>Sporting activities</td>
+        <td class="num">18</td>
+        <td class="num">3</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/egoexo4d_file_list.txt">egoexo4d_file_list.txt</a></td>
+      </tr>
+      <tr>
+        <td>Harmony4D</td>
+        <td>Close human interaction</td>
+        <td class="num">29</td>
+        <td class="num">4</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/harmony4d_file_list.txt">harmony4d_file_list.txt</a></td>
+      </tr>
+      <tr>
+        <td>PACE</td>
+        <td>Tabletop objects</td>
+        <td class="num">68</td>
+        <td class="num">3</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/pace_file_list.txt">pace_file_list.txt</a></td>
+      </tr>
+      <tr>
+        <td>Hi4D</td>
+        <td>Two-person interaction</td>
+        <td class="num">48</td>
+        <td class="num">8</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/hi4d_file_list.txt">hi4d_file_list.txt</a></td>
+      </tr>
+      <tr>
+        <td>Waymo Open Dataset</td>
+        <td>Driving</td>
+        <td class="num">50</td>
+        <td class="num">3</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/waymo_file_list.txt">waymo_file_list.txt</a></td>
+      </tr>
+      <tr>
+        <td>Perpetua</td>
+        <td>Synthetic indoor</td>
+        <td class="num">21</td>
+        <td class="num">4</td>
+        <td><a class="mono" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/perpetua_file_list.txt">perpetua_file_list.txt</a></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="license">
+  <h2>License</h2>
+  <p>TAPVid-MV annotations and Perpetua synthetic data are released for non-commercial research use under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Data derived from the six source datasets remains subject to the respective licenses of those datasets.</p>
+</section>
+</main>
+
+<footer>
+  <a href="../">TAPVid-MV</a> &middot; <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> (plus respective source dataset licenses)
+</footer>
+
+<script>
+(function () {
+  if (!navigator.clipboard) return;
+  document.querySelectorAll(".copy-btn[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = document.getElementById(btn.getAttribute("data-copy"));
+      if (!target) return;
+      navigator.clipboard.writeText(target.textContent).then(function () {
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
