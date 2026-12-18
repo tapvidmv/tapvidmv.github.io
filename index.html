@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="TAPVid-MV: the first benchmark for long-term 3D point tracking across multiple synchronized moving cameras. 284 sequences, 1,142 calibrated camera streams, 109,769 verified point tracks.">
+<meta name="description" content="TAPVid-MV: a benchmark for long-term 3D point tracking across multiple synchronized moving cameras. 284 sequences, 1,142 calibrated camera streams, 109,769 verified point tracks.">
 <title>TAPVid-MV</title>
 <link rel="icon" href="assets/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/mv-mark.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,400..700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 @font-face {
   font-family: "TAPVid MV";
@@ -20,12 +20,11 @@
 :root {
   --paper: #FFFFFF;
   --ink: #1C2026;
-  --muted: #626A76;
-  --line: #E6E6E4;
-  --card: #F6F6F4;
-  --accent: #2B59C3;
-  --accent-ink: #24479B;
-  --t0: #3563D8; --t1: #2E9C74; --t2: #D9A32C; --t3: #C24737;
+  --muted: #5C6470;
+  --line: #E5E7EB;
+  --card: #F8F9FA;
+  --accent: #24479B;
+  --accent-ink: #1E3E8A;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -37,7 +36,6 @@
     --card: #1C1F27;
     --accent: #7A9BE8;
     --accent-ink: #A9C0F2;
-    --t0: #5B82E4; --t1: #47B98D; --t2: #E0B04B; --t3: #D46252;
     color-scheme: dark;
   }
 }
@@ -49,7 +47,6 @@
   --card: #1C1F27;
   --accent: #7A9BE8;
   --accent-ink: #A9C0F2;
-  --t0: #5B82E4; --t1: #47B98D; --t2: #E0B04B; --t3: #D46252;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -57,46 +54,46 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 17px/1.65 "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  font: 16.5px/1.65 "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, .serif {
   font-family: "STIX Two Text", "Times New Roman", Georgia, serif;
   text-wrap: balance;
-  line-height: 1.2;
+  line-height: 1.25;
 }
-main { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem 5rem; }
-section { margin-top: 4rem; }
-h2 { font-size: 1.7rem; margin: 0 0 1rem; }
-p { max-width: 100%; }
-a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-figure { margin: 1.5rem 0 0; }
-#video video { display: block; width: 100%; height: auto; border-radius: 4px; background: #000; }
+main { max-width: 54rem; margin: 0 auto; padding: 0 1.25rem 4.5rem; }
+section { margin-top: 3rem; }
+h2 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 .85rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--line);
+}
 h2 a.anchor { color: inherit; text-decoration: none; }
 h2 a.anchor:hover { text-decoration: underline; }
+p { margin: 0 0 .9rem; }
+p:last-child { margin-bottom: 0; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+figure { margin: 1.5rem 0 0; }
 img { max-width: 100%; height: auto; display: block; border-radius: 4px; }
-figcaption, .caption { font-size: .9rem; color: var(--muted); margin-top: .8rem; text-align: center; }
+figcaption, .caption { font-size: .88rem; color: var(--muted); margin-top: .65rem; text-align: center; }
 .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
-ul.contributions { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
-ul.contributions li { padding-left: 1.7rem; position: relative; font-size: 1.2rem; line-height: 1.45; }
-ul.contributions li::before {
-  content: ""; position: absolute; left: .35rem; top: .6em;
-  width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent);
-}
-ul.contributions b { font-weight: 600; }
-ul.contributions .detail { display: block; color: var(--muted); font-size: 1.05rem; margin-top: .15rem; }
-ul.sources { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem;
-             grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-ul.sources li { display: flex; align-items: baseline; gap: .5rem; }
-ul.sources .detail { color: var(--muted); font-size: .9rem; }
 
-/* hero */
-header { position: relative; isolation: isolate; padding: 1.75rem 1.25rem 0; max-width: 60rem; margin: 0 auto; text-align: center; }
-#tracks-canvas {
-  position: absolute; top: 0; left: 50%; z-index: -1;
-  width: calc(100vw - 1.5rem); height: 100%; transform: translateX(-50%);
-  pointer-events: none; opacity: .9;
+/* header */
+header {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2.75rem 1.25rem 2rem;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
 }
-h1 { font-size: clamp(1.3rem, 3vw, 2.05rem); margin: .8rem auto .1rem; max-width: 100%; font-weight: 600; white-space: nowrap; }
+h1 {
+  font-size: clamp(1.45rem, 3.1vw, 2.05rem);
+  margin: 0 auto .5rem;
+  font-weight: 600;
+}
 .dataset-name { white-space: nowrap; }
 .mv-mark {
   display: inline-block; padding: .085em .13em .11em; border-radius: .14em;
@@ -113,59 +110,232 @@ h1 { font-size: clamp(1.3rem, 3vw, 2.05rem); margin: .8rem auto .1rem; max-width
   .mv-mark { background: transparent; }
   .mv-mark span { background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; }
 }
-.subtitle { font-size: clamp(.95rem, 1.9vw, 1.1rem); color: var(--muted); max-width: 100%; margin: 0 auto; white-space: nowrap; }
-@media (max-width: 700px) { h1, .subtitle { white-space: normal; } }
-.authors { margin: .8rem auto 0; font-size: 1rem; color: var(--ink); max-width: 44rem; }
+.subtitle {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 42rem;
+  margin: 0 auto;
+}
+.authors {
+  margin: 1rem auto 0;
+  font-size: .98rem;
+  color: var(--ink);
+  max-width: 44rem;
+  line-height: 1.55;
+}
 .authors sup { font-size: .75em; vertical-align: super; line-height: 0; }
 .authors a { color: inherit; text-decoration-color: var(--line); }
 .authors a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
-.links { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1rem; }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
 .btn {
-  display: inline-flex; align-items: center; gap: .45rem;
-  padding: .5rem 1.05rem; border-radius: 999px;
-  background: var(--ink); color: var(--paper);
-  font-size: .92rem; font-weight: 600; text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .95rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
 }
 .btn:hover { background: var(--accent); }
-.btn.soon { background: transparent; color: var(--muted); border: 1px solid var(--line); cursor: default; }
-.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* teaser */
-.teaser { width: min(100%, 50rem); margin: 1.25rem auto 0; }
-.teaser video {
-  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
-  border: 0; border-radius: 4px; background: #fff;
-  box-shadow: 0 2px 12px #00000012;
+.btn.soon {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
 }
-.teaser video:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 700px) {
-  header { padding-top: 1rem; }
-  .authors { font-size: .9rem; line-height: 1.5; }
-  .links { gap: .45rem; }
-  .links .btn { padding: .4rem .8rem; font-size: .85rem; }
-  .teaser { width: 100%; margin-top: 1rem; }
+.btn:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* overview */
+ul.overview-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: .55rem;
+}
+ul.overview-list li { line-height: 1.55; }
+ul.overview-list strong { font-weight: 600; }
+.overview-fig img {
+  border: 1px solid var(--line);
+}
+
+/* collapsible videos */
+.video-list {
+  display: grid;
+  gap: .75rem;
+}
+details.video-panel {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  overflow: hidden;
+}
+details.video-panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .85rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: .98rem;
+}
+details.video-panel summary::-webkit-details-marker { display: none; }
+details.video-panel summary::after {
+  content: "+";
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+details.video-panel[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+details.video-panel[open] summary::after {
+  content: "−";
+}
+.video-summary-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .65rem;
+}
+.video-meta {
+  font-weight: 400;
+  font-size: .88rem;
+  color: var(--muted);
+}
+.video-body {
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--paper);
+}
+.video-body video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: #000;
 }
 
 /* viewer */
-.viewer { position: relative; margin-top: 1.5rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--card); }
-.viewer iframe { display: block; width: 100%; height: 620px; border: 0; }
-.viewer-idle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; height: 380px; text-align: center; padding: 0 1rem; }
-.viewer-idle .mono { color: var(--muted); font-size: .85rem; }
-.picker { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.1rem; margin-top: 1.5rem; }
-.picker label { display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; color: var(--muted); }
-.picker select {
-  font: inherit; font-size: .92rem; color: var(--ink); background: var(--paper);
-  border: 1px solid var(--line); border-radius: 6px; padding: .38rem .5rem; max-width: 22rem;
+.viewer {
+  position: relative;
+  margin-top: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--card);
 }
-.picker button { border: 0; cursor: pointer; font-family: inherit; }
-#pick-meta { color: var(--muted); font-size: .85rem; }
+.viewer iframe { display: block; width: 100%; height: 600px; border: 0; }
+.viewer-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  height: 300px;
+  text-align: center;
+  padding: 0 1.25rem;
+  color: var(--muted);
+  font-size: .95rem;
+}
+.viewer-idle strong { color: var(--ink); font-weight: 600; }
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem 1rem;
+  margin-top: 1rem;
+}
+.picker label {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .9rem;
+  color: var(--muted);
+}
+.picker select {
+  font: inherit;
+  font-size: .9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: .36rem .5rem;
+  max-width: 21rem;
+}
+.picker button { cursor: pointer; font-family: inherit; }
+#pick-meta { color: var(--muted); font-size: .84rem; }
 
-footer { border-top: 1px solid var(--line); margin-top: 5rem; padding: 1.5rem 1.25rem 3rem; text-align: center; color: var(--muted); font-size: .85rem; }
+/* bibtex */
+.bibtex-wrap { position: relative; }
 pre.bibtex {
-  background: var(--card); border: 1px solid var(--line); border-radius: 6px;
-  padding: 1rem 1.2rem; font-size: .82rem; line-height: 1.55;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem 1.15rem;
+  font-size: .82rem;
+  line-height: 1.55;
   font-family: "IBM Plex Mono", monospace;
-  white-space: pre-wrap; overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copy-btn {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  padding: .25rem .6rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font: 500 .78rem/1.3 "Source Sans 3", sans-serif;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--muted); }
+
+/* source datasets */
+ul.sources {
+  list-style: none;
+  margin: .75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .45rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+ul.sources li { display: flex; align-items: baseline; gap: .5rem; }
+ul.sources .detail { color: var(--muted); font-size: .88rem; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  padding: 1.5rem 1.25rem 2.75rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+@media (max-width: 700px) {
+  header { padding: 1.75rem 1rem 1.5rem; }
+  .authors { font-size: .9rem; }
+  .links .btn { padding: .38rem .8rem; font-size: .84rem; }
+  .viewer iframe { height: 460px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -173,56 +343,77 @@ pre.bibtex {
 <body>
 
 <header>
-  <canvas id="tracks-canvas" width="1200" height="280" aria-hidden="true"></canvas>
   <h1><span class="dataset-name">TAPVid-<span class="mv-mark"><span>MV</span></span></span>: Tracking Any Point in 3D Across Multiple Views</h1>
-  <p class="subtitle">The first benchmark for long-term 3D point tracking across several synchronized, moving cameras.</p>
+  <p class="subtitle">A benchmark for long-term 3D point tracking across multiple synchronized, moving cameras.</p>
   <p class="authors"><a href="https://skoppula.com/">Skanda Koppula</a><sup>*</sup>, <a href="https://m43.github.io/">Frano Rajič</a><sup>*</sup>, Abdullah Faiz Ur Rahman, Yi Yang, Ignacio Rocco, Jeet Thakwani, Rishabh Kabra, Andrew Zisserman, Joao Carreira, Siyu Tang, Carl Doersch, Gabriel Brostow</p>
   <nav class="links" aria-label="Resources">
     <a class="btn" href="https://arxiv.org/abs/2609.01899">Paper</a>
-    <a class="btn" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/rrd/index.html">Explore every sequence</a>
-    <span class="btn soon">Data — soon</span>
-    <a class="btn" href="#video">Intro video</a>
+    <a class="btn" href="https://storage.googleapis.com/dm-tapnet/tapvidmv/rrd/index.html">All Sequences (3D)</a>
+    <span class="btn soon">Data (soon)</span>
+    <span class="btn soon">Code (soon)</span>
+    <a class="btn" href="#video">Intro Video</a>
     <a class="btn" href="#bibtex">BibTeX</a>
-    <span class="btn soon">Code — soon</span>
   </nav>
 </header>
 
 <main>
-<figure class="teaser" id="teaser">
-  <video id="teaser-video" autoplay muted loop controls playsinline preload="auto"
-         width="1920" height="1080" tabindex="0"
-         poster="assets/teaser-poster.jpg" aria-label="TAPVid-MV teaser">
-    <source src="assets/teaser-video-c-web.mp4" type="video/mp4">
-    Your browser does not support embedded video. <a href="assets/teaser-video-c-web.mp4">Watch the teaser as an MP4.</a>
-  </video>
-</figure>
-
-<section id="video">
-  <h2><a class="anchor" href="#video">Intro video</a></h2>
-  <p>A three-minute tour: what the benchmark is, how the ground truth is made, the task, and what we found.</p>
-  <video controls preload="metadata" playsinline width="1920" height="1080" poster="assets/tapvidmv_intro_poster.jpg" aria-label="TAPVid-MV intro video">
-    <source src="assets/tapvidmv_intro.mp4" type="video/mp4">
-    <track kind="captions" src="assets/tapvidmv_intro.vtt" srclang="en" label="English">
-    Your browser does not support embedded video. <a href="assets/tapvidmv_intro.mp4">Download the MP4.</a>
-  </video>
-  <p class="caption">Direct link: <a href="https://tapvidmv.github.io/#video">tapvidmv.github.io/#video</a> &middot; <a href="assets/tapvidmv_intro.mp4" download>MP4, 1080p, 3:07</a> &middot; <a href="assets/tapvidmv_intro.vtt">captions</a></p>
-</section>
-
 <section id="overview">
   <h2>Overview</h2>
-  <ul class="contributions">
-    <li><b>The first benchmark for 3D point tracking across several moving cameras.</b><span class="detail">Track a query point through synchronized views, in one shared world frame.</span></li>
-    <li><b>284 sequences, 1,142 calibrated camera streams, 109,769 3D tracks.</b><span class="detail">Seven subsets, from robot manipulation and driving to two-person interaction and synthetic scenes.</span></li>
-    <li><b>Ground truth you can easily view yourself.</b><span class="detail">Every sequence is manually verified and published as an interactive 3D recording.</span></li>
-    <li><b>Geometry and correspondence, scored separately.</b><span class="detail">We evaluate reconstruction quality and tracking accuracy on the same sequences.</span></li>
-    <li><b>Over 30 baselines under one protocol, but the task remains unsolved.</b><span class="detail">No method comes close, and multi-view trackers do not consistently beat monocular ones.</span></li>
-    <li><b>Training data included.</b><span class="detail">The Perpetua generator and metric 3D trajectories for 5,371 robot episodes ship with the benchmark.</span></li>
+  <ul class="overview-list">
+    <li><strong>Multi-view 3D tracking benchmark:</strong> 284 manually verified sequences, 1,142 calibrated camera streams, and 109,769 ground-truth 3D tracks across 7 subsets (DROID, Ego-Exo4D, Harmony4D, PACE, Hi4D, Waymo, Perpetua).</li>
+    <li><strong>Unified evaluation:</strong> Scores 3D geometry and point correspondence separately across 30+ baselines, where multi-view methods do not consistently outperform monocular trackers.</li>
+    <li><strong>Interactive inspection &amp; training data:</strong> Every sequence is published as a 3D Rerun recording, alongside the Perpetua synthetic generator and metric 3D trajectories for 5,371 robot episodes.</li>
   </ul>
+  <figure class="overview-fig">
+    <img src="assets/splits.jpg" alt="Examples from the seven TAPVid-MV subsets showing multi-view frames, ground-truth 3D point tracks, and camera trajectories." loading="lazy">
+    <figcaption>Sample frames, ground-truth point tracks, and camera trajectories across the seven TAPVid-MV subsets.</figcaption>
+  </figure>
+</section>
+
+<section id="videos">
+  <h2>Videos</h2>
+  <div class="video-list">
+    <details class="video-panel" id="teaser">
+      <summary>
+        <span class="video-summary-text">
+          <span>Teaser video</span>
+          <span class="video-meta">Short visual preview (MP4, 1080p)</span>
+        </span>
+      </summary>
+      <div class="video-body">
+        <video id="teaser-video" controls muted loop playsinline preload="none"
+               width="1920" height="1080"
+               poster="assets/teaser-poster.jpg" aria-label="TAPVid-MV teaser video">
+          <source src="assets/teaser-video-c-web.mp4" type="video/mp4">
+          Your browser does not support embedded video. <a href="assets/teaser-video-c-web.mp4">Download the MP4.</a>
+        </video>
+      </div>
+    </details>
+
+    <details class="video-panel" id="video">
+      <summary>
+        <span class="video-summary-text">
+          <span>Intro video</span>
+          <span class="video-meta">3:07 walkthrough of the benchmark, ground truth, and baseline results</span>
+        </span>
+      </summary>
+      <div class="video-body">
+        <video id="intro-video" controls playsinline preload="none"
+               width="1920" height="1080"
+               poster="assets/tapvidmv_intro_poster.jpg" aria-label="TAPVid-MV intro video">
+          <source src="assets/tapvidmv_intro.mp4" type="video/mp4">
+          <track kind="captions" src="assets/tapvidmv_intro.vtt" srclang="en" label="English">
+          Your browser does not support embedded video. <a href="assets/tapvidmv_intro.mp4">Download the MP4.</a>
+        </video>
+        <p class="caption">Direct link: <a href="https://tapvidmv.github.io/#video">tapvidmv.github.io/#video</a> &middot; <a href="assets/tapvidmv_intro.mp4" download>MP4 (1080p, 3:07)</a> &middot; <a href="assets/tapvidmv_intro.vtt">Captions (VTT)</a></p>
+      </div>
+    </details>
+  </div>
 </section>
 
 <section id="explore">
-  <h2>Inspect any sequence in 3D</h2>
-  <p>Every one of the 284 sequences is released as a Rerun recording — multi-view RGB, colored point cloud, ground-truth 3D tracks, and camera frusta. Pick one below, or browse the <a href="https://storage.googleapis.com/dm-tapnet/tapvidmv/rrd/index.html">full index</a>.</p>
+  <h2>Interactive 3D Viewer</h2>
+  <p>All 284 evaluation sequences are published as Rerun recordings with multi-view RGB frames, colored point clouds, ground-truth 3D tracks, and camera frusta. Select a subset and sequence below to inspect it in the embedded viewer, or browse the <a href="https://storage.googleapis.com/dm-tapnet/tapvidmv/rrd/index.html">full sequence index</a>.</p>
   <div class="picker">
     <label>Subset <select id="pick-split"></select></label>
     <label>Sequence <select id="pick-seq"></select></label>
@@ -231,8 +422,8 @@ pre.bibtex {
   </div>
   <div class="viewer" id="viewer">
     <div class="viewer-idle" id="viewer-idle">
-      <b>Choose a sequence and press Load</b>
-      <span class="mono" id="viewer-note">the viewer streams the recording from the release bucket</span>
+      <strong>Select a sequence above and click Load viewer</strong>
+      <span id="viewer-note">Recordings stream on demand from the release bucket.</span>
     </div>
   </div>
 </section>
@@ -243,17 +434,20 @@ pre.bibtex {
 
 <section id="bibtex">
   <h2>BibTeX</h2>
-  <pre class="bibtex">@article{tapvidmv2026,
+  <div class="bibtex-wrap">
+    <button class="copy-btn" id="copy-bibtex" type="button">Copy</button>
+    <pre class="bibtex" id="bibtex-code">@article{tapvidmv2026,
   title   = {TAPVid-MV: A Benchmark for Tracking Any Point in 3D Across Multiple Views},
   author  = {Skanda Koppula and Frano Raji{\v{c}} and Abdullah Faiz Ur Rahman and Yi Yang and Ignacio Rocco and Jeet Thakwani and Rishabh Kabra and Andrew Zisserman and Joao Carreira and Siyu Tang and Carl Doersch and Gabriel Brostow},
   journal = {arXiv preprint arXiv:2609.01899},
   year    = {2026}
 }</pre>
+  </div>
 </section>
 
 <section id="citing-subsets">
-  <h2>Citing the source datasets</h2>
-  <p>TAPVid-MV is built on six existing datasets, whose authors made this benchmark possible. If you use a subset, please cite the dataset it comes from alongside this work:</p>
+  <h2>Source Datasets</h2>
+  <p>TAPVid-MV builds on six existing datasets. If you use any of these subsets, please cite the corresponding source paper alongside TAPVid-MV:</p>
   <ul class="sources">
     <li><a href="https://arxiv.org/abs/2403.12945">DROID</a> <span class="detail">robot manipulation</span></li>
     <li><a href="https://arxiv.org/abs/2311.18259">Ego-Exo4D</a> <span class="detail">sporting activities</span></li>
@@ -263,202 +457,54 @@ pre.bibtex {
     <li><a href="https://arxiv.org/abs/1912.04838">Waymo Open Dataset</a> <span class="detail">driving</span></li>
   </ul>
 </section>
+<section id="license">
+  <h2>License</h2>
+  <p>TAPVid-MV annotations, the Perpetua synthetic data, and benchmark materials are released for non-commercial research use under the <a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)</a> license. Data derived from the six source datasets remains subject to the respective licenses of those datasets.</p>
+</section>
 </main>
 
 <footer>
-  TAPVid-MV · data released under the licenses of the respective source datasets ·
-  <a href="https://storage.googleapis.com/dm-tapnet/tapvidmv/rrd/index.html">sequence visualizations</a>
+  TAPVid-MV &middot; <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> (plus respective source dataset licenses) &middot;
+  <a href="https://storage.googleapis.com/dm-tapnet/tapvidmv/rrd/index.html">Sequence visualizations</a>
 </footer>
 
 <script>
 (function () {
-  // The original trajectory motif sits behind the header without taking space.
-  var canvas = document.getElementById("tracks-canvas");
-  if (!canvas || !canvas.getContext) return;
-  var ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  var colors = [];
-  function updateColors() {
-    var styles = getComputedStyle(document.documentElement);
-    colors = ["--t0", "--t1", "--t2", "--t3"].map(function (name) {
-      return styles.getPropertyValue(name).trim();
-    });
-  }
-  updateColors();
-  var W = 0, H = 0, pixelRatio = 1, paths = [];
-  var textMask = document.createElement("canvas");
-  var maskCtx = textMask.getContext("2d");
-  function resizeCanvas() {
-    var bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    if (W !== bounds.width || H !== bounds.height || pixelRatio !== ratio) {
-      W = bounds.width;
-      H = bounds.height;
-      pixelRatio = ratio;
-      canvas.width = textMask.width = Math.round(W * pixelRatio);
-      canvas.height = textMask.height = Math.round(H * pixelRatio);
-      // Geometry stays in CSS pixels; only the backing bitmap scales for Retina.
-      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      if (maskCtx) maskCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      paths = [];
-      var left = 16, length = Math.max(1, W - 32), samples = Math.ceil(length / 6);
-      for (var seed = 0; seed < 4; seed++) {
-        var pts = [], y = H * (0.25 + 0.55 * seed / 3), phase = seed * 2.1;
-        for (var i = 0; i <= samples; i++) {
-          var x = left + length * i / samples, centeredX = x - W / 2;
-          pts.push([
-            x,
-            y + Math.sin(phase + centeredX * Math.PI * 2 / (900 + seed * 110)) * (26 + seed * 2)
-              * (0.7 + 0.3 * Math.sin(centeredX / 430 + seed))
-          ]);
-        }
-        paths.push(pts);
+  // Pause embedded videos when their collapsible panel is closed, and open
+  // a panel automatically when linked directly via URL hash (e.g. #video).
+  var panels = document.querySelectorAll("details.video-panel");
+  panels.forEach(function (panel) {
+    panel.addEventListener("toggle", function () {
+      var video = panel.querySelector("video");
+      if (!video) return;
+      if (!panel.open) {
+        video.pause();
+      } else if (video.preload === "none") {
+        video.preload = "metadata";
       }
+    });
+  });
+
+  function openHashPanel() {
+    if (!location.hash) return;
+    var target = document.querySelector(location.hash);
+    if (target && target.matches("details.video-panel")) {
+      target.open = true;
     }
-    updateTextMask();
   }
-  function updateTextMask() {
-    if (!maskCtx) return;
-    var bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    maskCtx.clearRect(0, 0, W, H);
-    maskCtx.fillStyle = "rgba(0, 0, 0, .88)";
-    maskCtx.shadowColor = "rgba(0, 0, 0, .7)";
-    maskCtx.shadowBlur = 10 * pixelRatio;
-    var walker = document.createTreeWalker(canvas.parentElement, NodeFilter.SHOW_TEXT), node;
-    // Fade locally around the actual text, leaving the open background vivid.
-    while ((node = walker.nextNode())) {
-      if (!node.textContent.trim()) continue;
-      var range = document.createRange();
-      range.selectNodeContents(node);
-      Array.from(range.getClientRects()).forEach(function (rect) {
-        maskCtx.fillRect(rect.left - bounds.left - 3, rect.top - bounds.top - 2,
-          rect.width + 6, rect.height + 4);
+  window.addEventListener("hashchange", openHashPanel);
+  openHashPanel();
+
+  var copyBtn = document.getElementById("copy-bibtex");
+  var bibtexEl = document.getElementById("bibtex-code");
+  if (copyBtn && bibtexEl && navigator.clipboard) {
+    copyBtn.addEventListener("click", function () {
+      navigator.clipboard.writeText(bibtexEl.textContent).then(function () {
+        copyBtn.textContent = "Copied";
+        setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
       });
-    }
-    draw(seconds);
-  }
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function draw(seconds) {
-    if (!W || !H) return;
-    ctx.clearRect(0, 0, W, H);
-    paths.forEach(function (pts, k) {
-      var length = pts[pts.length - 1][0] - pts[0][0];
-      var progress = (seconds * (45 + k * 3) / length + 0.2 + k * 0.19) % 1;
-      var pulse = reducedMotion.matches ? 0.5 : 0.5 + 0.5 * Math.sin(seconds * Math.PI / 2.5 + k);
-      ctx.strokeStyle = colors[k];
-      ctx.fillStyle = colors[k];
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = "round";
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.stroke();
-
-      // A fading trail wraps along each curve without clearing the whole line.
-      for (var i = 1; i < pts.length; i++) {
-        var distance = ((progress - i / (pts.length - 1) + 1) % 1) * length;
-        if (distance > 140) continue;
-        ctx.globalAlpha = 0.65 * (1 - distance / 140);
-        ctx.beginPath();
-        ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
-        ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.stroke();
-      }
-      var index = progress * (pts.length - 1), segment = Math.floor(index), mix = index - segment;
-      var x = pts[segment][0] * (1 - mix) + pts[segment + 1][0] * mix;
-      var y = pts[segment][1] * (1 - mix) + pts[segment + 1][1] * mix;
-      var fade = Math.min(1, progress * length / 24, (1 - progress) * length / 24);
-      ctx.globalAlpha = fade * (0.08 + pulse * 0.08);
-      ctx.beginPath();
-      ctx.arc(x, y, 9 + pulse * 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = fade * (0.75 + pulse * 0.25);
-      ctx.beginPath();
-      ctx.arc(x, y, 4 + pulse, 0, Math.PI * 2);
-      ctx.fill();
     });
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.drawImage(textMask, 0, 0, W, H);
-    ctx.globalCompositeOperation = "source-over";
   }
-  var frame = null, previous = null, seconds = 0, visible = true;
-  function shouldAnimate() {
-    return !reducedMotion.matches && !document.hidden && visible;
-  }
-  function tick(ts) {
-    frame = null;
-    if (!shouldAnimate()) {
-      previous = null;
-      draw(seconds);
-      return;
-    }
-    if (previous !== null) seconds += Math.min(ts - previous, 100) / 1000;
-    previous = ts;
-    draw(seconds);
-    frame = requestAnimationFrame(tick);
-  }
-  function updateMotion() {
-    cancelAnimationFrame(frame);
-    frame = null;
-    previous = null;
-    draw(seconds);
-    if (shouldAnimate()) frame = requestAnimationFrame(tick);
-  }
-  reducedMotion.addEventListener("change", updateMotion);
-  document.addEventListener("visibilitychange", updateMotion);
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
-    updateColors();
-    draw(seconds);
-  });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      visible = entries[0].isIntersecting;
-      updateMotion();
-    }).observe(canvas);
-  }
-  if ("ResizeObserver" in window) {
-    var resize = new ResizeObserver(resizeCanvas);
-    resize.observe(canvas);
-    resize.observe(canvas.parentElement);
-  }
-  window.addEventListener("resize", resizeCanvas);
-  if (document.fonts) document.fonts.ready.then(resizeCanvas);
-  resizeCanvas();
-  updateMotion();
-})();
-
-(function () {
-  var video = document.getElementById("teaser-video");
-  if (!video) return;
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var touch = window.matchMedia("(hover: none), (pointer: coarse)");
-
-  function updateControls() {
-    video.controls = video.paused || touch.matches || video.matches(":hover, :focus");
-  }
-  ["mouseenter", "mouseleave", "focus", "blur", "playing", "pause", "error"].forEach(function (event) {
-    video.addEventListener(event, updateControls);
-  });
-  touch.addEventListener("change", updateControls);
-
-  function updatePlayback() {
-    video.autoplay = !reducedMotion.matches;
-    if (reducedMotion.matches) {
-      video.pause();
-      video.preload = "none";
-    } else {
-      video.preload = "auto";
-      // Keep native controls available if the browser blocks autoplay.
-      video.play().catch(updateControls);
-    }
-    updateControls();
-  }
-  reducedMotion.addEventListener("change", updatePlayback);
-  updatePlayback();
 })();
 
 (function () {
@@ -475,7 +521,6 @@ pre.bibtex {
   var order = index.order || Object.keys(index.splits || {});
   if (!order.length) return;
 
-  Object.keys(index.labels || {}).length;
   order.forEach(function (key) {
     var opt = document.createElement("option");
     opt.value = key;
@@ -519,7 +564,7 @@ pre.bibtex {
   if (isSafari) {
     loadBtn.textContent = "Open viewer in a new tab";
     var note = document.getElementById("viewer-note");
-    if (note) note.textContent = "the embedded viewer needs Chrome, Edge, or Firefox; in Safari the recording opens in a new tab";
+    if (note) note.textContent = "The embedded viewer requires Chrome, Edge, or Firefox; in Safari the recording opens in a new tab.";
   }
   loadBtn.addEventListener("click", function () {
     if (isSafari) {
