@@ -25,6 +25,7 @@
   --card: #F8F9FA;
   --accent: #24479B;
   --accent-ink: #1E3E8A;
+  --t0: #3563D8; --t1: #2E9C74; --t2: #D9A32C; --t3: #C24737;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -36,6 +37,7 @@
     --card: #1C1F27;
     --accent: #7A9BE8;
     --accent-ink: #A9C0F2;
+    --t0: #5B82E4; --t1: #47B98D; --t2: #E0B04B; --t3: #D46252;
     color-scheme: dark;
   }
 }
@@ -47,6 +49,7 @@
   --card: #1C1F27;
   --accent: #7A9BE8;
   --accent-ink: #A9C0F2;
+  --t0: #5B82E4; --t1: #47B98D; --t2: #E0B04B; --t3: #D46252;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -83,11 +86,24 @@ figcaption, .caption { font-size: .88rem; color: var(--muted); margin-top: .65re
 
 /* header */
 header {
+  position: relative;
+  isolation: isolate;
   max-width: 54rem;
   margin: 0 auto;
   padding: 2.75rem 1.25rem 2rem;
   text-align: center;
   border-bottom: 1px solid var(--line);
+}
+#tracks-canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: calc(100vw - 1.5rem);
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: .9;
 }
 h1 {
   font-size: clamp(1.45rem, 3.1vw, 2.05rem);
@@ -296,6 +312,7 @@ footer {
 <body>
 
 <header>
+  <canvas id="tracks-canvas" width="1200" height="280" aria-hidden="true"></canvas>
   <h1><span class="dataset-name">TAPVid-<span class="mv-mark"><span>MV</span></span></span>: Tracking Any Point in 3D Across Multiple Views</h1>
   <p class="subtitle">A benchmark for long-term 3D point tracking across multiple synchronized, moving cameras.</p>
   <p class="authors"><a href="https://skoppula.com/">Skanda Koppula</a><sup>*</sup>, <a href="https://m43.github.io/">Frano Rajič</a><sup>*</sup>, Abdullah Faiz Ur Rahman, Yi Yang, Ignacio Rocco, Jeet Thakwani, Rishabh Kabra, Andrew Zisserman, Joao Carreira, Siyu Tang, Carl Doersch, Gabriel Brostow</p>
@@ -401,6 +418,166 @@ footer {
 </footer>
 
 <script>
+(function () {
+  // The original trajectory motif sits behind the header without taking space.
+  var canvas = document.getElementById("tracks-canvas");
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  var colors = [];
+  function updateColors() {
+    var styles = getComputedStyle(document.documentElement);
+    colors = ["--t0", "--t1", "--t2", "--t3"].map(function (name) {
+      return styles.getPropertyValue(name).trim();
+    });
+  }
+  updateColors();
+  var W = 0, H = 0, pixelRatio = 1, paths = [];
+  var textMask = document.createElement("canvas");
+  var maskCtx = textMask.getContext("2d");
+  function resizeCanvas() {
+    var bounds = canvas.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (W !== bounds.width || H !== bounds.height || pixelRatio !== ratio) {
+      W = bounds.width;
+      H = bounds.height;
+      pixelRatio = ratio;
+      canvas.width = textMask.width = Math.round(W * pixelRatio);
+      canvas.height = textMask.height = Math.round(H * pixelRatio);
+      // Geometry stays in CSS pixels; only the backing bitmap scales for Retina.
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      if (maskCtx) maskCtx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      paths = [];
+      var left = 16, length = Math.max(1, W - 32), samples = Math.ceil(length / 6);
+      for (var seed = 0; seed < 4; seed++) {
+        var pts = [], y = H * (0.25 + 0.55 * seed / 3), phase = seed * 2.1;
+        for (var i = 0; i <= samples; i++) {
+          var x = left + length * i / samples, centeredX = x - W / 2;
+          pts.push([
+            x,
+            y + Math.sin(phase + centeredX * Math.PI * 2 / (900 + seed * 110)) * (26 + seed * 2)
+              * (0.7 + 0.3 * Math.sin(centeredX / 430 + seed))
+          ]);
+        }
+        paths.push(pts);
+      }
+    }
+    updateTextMask();
+  }
+  function updateTextMask() {
+    if (!maskCtx) return;
+    var bounds = canvas.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    maskCtx.clearRect(0, 0, W, H);
+    maskCtx.fillStyle = "rgba(0, 0, 0, .88)";
+    maskCtx.shadowColor = "rgba(0, 0, 0, .7)";
+    maskCtx.shadowBlur = 10 * pixelRatio;
+    var walker = document.createTreeWalker(canvas.parentElement, NodeFilter.SHOW_TEXT), node;
+    // Fade locally around the actual text, leaving the open background vivid.
+    while ((node = walker.nextNode())) {
+      if (!node.textContent.trim()) continue;
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      Array.from(range.getClientRects()).forEach(function (rect) {
+        maskCtx.fillRect(rect.left - bounds.left - 3, rect.top - bounds.top - 2,
+          rect.width + 6, rect.height + 4);
+      });
+    }
+    draw(seconds);
+  }
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function draw(seconds) {
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    paths.forEach(function (pts, k) {
+      var length = pts[pts.length - 1][0] - pts[0][0];
+      var progress = (seconds * (45 + k * 3) / length + 0.2 + k * 0.19) % 1;
+      var pulse = reducedMotion.matches ? 0.5 : 0.5 + 0.5 * Math.sin(seconds * Math.PI / 2.5 + k);
+      ctx.strokeStyle = colors[k];
+      ctx.fillStyle = colors[k];
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+
+      // A fading trail wraps along each curve without clearing the whole line.
+      for (var i = 1; i < pts.length; i++) {
+        var distance = ((progress - i / (pts.length - 1) + 1) % 1) * length;
+        if (distance > 140) continue;
+        ctx.globalAlpha = 0.65 * (1 - distance / 140);
+        ctx.beginPath();
+        ctx.moveTo(pts[i - 1][0], pts[i - 1][1]);
+        ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+      }
+      var index = progress * (pts.length - 1), segment = Math.floor(index), mix = index - segment;
+      var x = pts[segment][0] * (1 - mix) + pts[segment + 1][0] * mix;
+      var y = pts[segment][1] * (1 - mix) + pts[segment + 1][1] * mix;
+      var fade = Math.min(1, progress * length / 24, (1 - progress) * length / 24);
+      ctx.globalAlpha = fade * (0.08 + pulse * 0.08);
+      ctx.beginPath();
+      ctx.arc(x, y, 9 + pulse * 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = fade * (0.75 + pulse * 0.25);
+      ctx.beginPath();
+      ctx.arc(x, y, 4 + pulse, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.drawImage(textMask, 0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  var frame = null, previous = null, seconds = 0, visible = true;
+  function shouldAnimate() {
+    return !reducedMotion.matches && !document.hidden && visible;
+  }
+  function tick(ts) {
+    frame = null;
+    if (!shouldAnimate()) {
+      previous = null;
+      draw(seconds);
+      return;
+    }
+    if (previous !== null) seconds += Math.min(ts - previous, 100) / 1000;
+    previous = ts;
+    draw(seconds);
+    frame = requestAnimationFrame(tick);
+  }
+  function updateMotion() {
+    cancelAnimationFrame(frame);
+    frame = null;
+    previous = null;
+    draw(seconds);
+    if (shouldAnimate()) frame = requestAnimationFrame(tick);
+  }
+  reducedMotion.addEventListener("change", updateMotion);
+  document.addEventListener("visibilitychange", updateMotion);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+    updateColors();
+    draw(seconds);
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      updateMotion();
+    }).observe(canvas);
+  }
+  if ("ResizeObserver" in window) {
+    var resize = new ResizeObserver(resizeCanvas);
+    resize.observe(canvas);
+    resize.observe(canvas.parentElement);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  if (document.fonts) document.fonts.ready.then(resizeCanvas);
+  resizeCanvas();
+  updateMotion();
+})();
+
 (function () {
   // Pause embedded videos when their collapsible panel is closed, and open
   // a panel automatically when linked directly via URL hash (e.g. #video).
