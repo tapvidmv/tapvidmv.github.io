@@ -25,6 +25,7 @@
   --card: #F8F9FA;
   --accent: #24479B;
   --accent-ink: #1E3E8A;
+  --notice-ink: #92400E;
   --t0: #3563D8; --t1: #2E9C74; --t2: #D9A32C; --t3: #C24737;
   color-scheme: light;
 }
@@ -37,6 +38,7 @@
     --card: #1C1F27;
     --accent: #7A9BE8;
     --accent-ink: #A9C0F2;
+    --notice-ink: #FCD34D;
     --t0: #5B82E4; --t1: #47B98D; --t2: #E0B04B; --t3: #D46252;
     color-scheme: dark;
   }
@@ -49,6 +51,7 @@
   --card: #1C1F27;
   --accent: #7A9BE8;
   --accent-ink: #A9C0F2;
+  --notice-ink: #FCD34D;
   --t0: #5B82E4; --t1: #47B98D; --t2: #E0B04B; --t3: #D46252;
   color-scheme: dark;
 }
@@ -380,6 +383,8 @@ ul.sources {
 }
 ul.sources li { display: flex; align-items: baseline; gap: .5rem; }
 ul.sources .detail { color: var(--muted); font-size: .88rem; }
+.license-callout { color: var(--notice-ink); font-weight: 700; }
+.license-callout a { color: inherit; }
 
 footer {
   border-top: 1px solid var(--line);
@@ -501,7 +506,7 @@ footer {
 </section>
 <section id="license">
   <h2>License</h2>
-  <p>TAPVid-MV annotations, the Perpetua synthetic data, and benchmark materials are released for non-commercial research use under the <a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)</a> license. <strong>Data derived from the six source datasets remains subject to the respective licenses of those datasets.</strong></p>
+  <p>TAPVid-MV annotations, the Perpetua synthetic data, and benchmark materials are released for non-commercial research use under the <a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)</a> license. <span class="license-callout">Data derived from the six source datasets remains subject to the respective licenses of those datasets; users must acknowledge and accept each dataset's license and data use agreement before using this data (see <a href="data/">Data &amp; License Agreements</a>).</span></p>
 </section>
 </main>
 
