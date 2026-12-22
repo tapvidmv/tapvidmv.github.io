@@ -25,6 +25,10 @@
   --card: #F8F9FA;
   --accent: #24479B;
   --accent-ink: #1E3E8A;
+  --notice-bg: #FFF8EB;
+  --notice-border: #D97706;
+  --notice-ink: #78350F;
+  --notice-link: #92400E;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -36,6 +40,10 @@
     --card: #1C1F27;
     --accent: #7A9BE8;
     --accent-ink: #A9C0F2;
+    --notice-bg: #261E12;
+    --notice-border: #D97706;
+    --notice-ink: #FCD34D;
+    --notice-link: #FDE68A;
     color-scheme: dark;
   }
 }
@@ -47,6 +55,10 @@
   --card: #1C1F27;
   --accent: #7A9BE8;
   --accent-ink: #A9C0F2;
+  --notice-bg: #261E12;
+  --notice-border: #D97706;
+  --notice-ink: #FCD34D;
+  --notice-link: #FDE68A;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -140,6 +152,42 @@ th { font-weight: 600; color: var(--muted); font-size: .84rem; text-transform: u
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: .86em; }
 
+.license-notice {
+  margin-top: 1.75rem;
+  padding: 1.15rem 1.35rem;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  border-left: 4px solid var(--notice-border);
+  border-radius: 6px;
+}
+.license-notice h2 {
+  font-size: 1.15rem;
+  color: var(--notice-ink);
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin: 0 0 .5rem;
+}
+.license-notice p {
+  font-size: .96rem;
+  margin: 0 0 .75rem;
+}
+.license-notice ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: .35rem;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.license-notice a {
+  color: var(--notice-link);
+  font-weight: 500;
+}
+.license-notice .req {
+  font-weight: 600;
+  color: var(--notice-ink);
+}
+
 footer {
   border-top: 1px solid var(--line);
   margin-top: 4rem;
@@ -159,6 +207,20 @@ footer {
 </header>
 
 <main>
+<aside class="license-notice" aria-label="Dataset license requirements">
+  <h2>Important: Source Dataset Licenses &amp; Agreements</h2>
+  <p>Before downloading or using any TAPVid-MV subset, you <strong>must</strong> respect the license terms of each individual source dataset and sign or accept any required data usage agreements. TAPVid-MV annotations and Perpetua synthetic data are released for non-commercial research use under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>; each source subset remains governed by its original license:</p>
+  <ul>
+    <li><strong>Ego-Exo4D</strong> (<span class="req">agreement signature required</span>): Review and sign the data usage agreement via the <a href="https://ego4ddataset.com/egoexo-license/">Ego-Exo4D License Portal</a> (<a href="https://docs.ego-exo4d-data.org/getting-started/">getting started guide</a>).</li>
+    <li><strong>Hi4D</strong> (<span class="req">non-commercial registration required</span>): Apply with an institutional email and accept the ETH Zurich license terms at <a href="https://hi4d.ait.ethz.ch/">hi4d.ait.ethz.ch</a>.</li>
+    <li><strong>Waymo Open Dataset</strong> (<span class="req">non-commercial terms acceptance required</span>): Review the <a href="https://waymo.com/open/terms/">Waymo Dataset License Agreement for Non-Commercial Use</a> and register at the <a href="https://waymo.com/open/download/">Waymo Open Dataset portal</a>.</li>
+    <li><strong>DROID</strong>: Released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (<a href="https://droid-dataset.github.io/">project page</a>).</li>
+    <li><strong>Harmony4D</strong>: Released under the MIT License (<a href="https://github.com/jyuntins/harmony4d">repository &amp; license</a>).</li>
+    <li><strong>PACE</strong>: Released under the MIT License, with CC BY 4.0 / GrabCAD terms for select 3D object models (<a href="https://github.com/qq456cvb/PACE">repository &amp; license</a>).</li>
+    <li><strong>Perpetua &amp; TAPVid-MV annotations</strong>: Released for non-commercial research use under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</li>
+  </ul>
+</aside>
+
 <section id="quickstart">
   <h2>Quick Start</h2>
   <p>Save the script below as <code>download_tapvidmv.py</code> and run it with Python 3 (no third-party packages required). Already-downloaded files are skipped, so the script is safe to re-run.</p>
