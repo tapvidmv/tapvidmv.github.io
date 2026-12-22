@@ -186,9 +186,98 @@ ul.overview-list strong {
   color: var(--accent-ink);
   font-weight: 700;
 }
-.overview-fig img {
-  border: 0;
-  border-radius: 6px;
+
+/* subset preview strip */
+.subset-showcase { margin-top: 1.5rem; }
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .85rem;
+}
+.extra-cards {
+  margin-top: .85rem;
+  display: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .85rem;
+}
+.extra-cards.open { display: grid; }
+@media (max-width: 760px) {
+  .card-grid, .extra-cards { grid-template-columns: 1fr; }
+}
+.subset-card {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+.subset-card:hover, .subset-card:focus-visible { border-color: var(--accent); }
+.card-media {
+  position: relative;
+  background: #15161B;
+  aspect-ratio: 16 / 5.4;
+  overflow: hidden;
+}
+.card-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  font: 500 .7rem/1.2 "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  padding: .16rem .42rem;
+  border-radius: 4px;
+  background: rgba(15, 16, 20, .78);
+  color: #E8E6E1;
+  pointer-events: none;
+}
+.card-info { padding: .6rem .75rem; }
+.card-title {
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .45rem;
+}
+.card-domain {
+  font-weight: 400;
+  font-size: .8rem;
+  color: var(--muted);
+}
+.card-stats {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-top: .18rem;
+}
+.card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+.mini-btn {
+  font: 600 .8rem/1.2 "Source Sans 3", sans-serif;
+  padding: .3rem .68rem;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.mini-btn:hover { border-color: var(--muted); }
+.mini-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 
 /* collapsible videos */
@@ -333,10 +422,15 @@ footer {
     <li><strong>Unified evaluation:</strong> Scores 3D geometry and point correspondence separately across 30+ baselines, where multi-view methods do not consistently outperform monocular trackers.</li>
     <li><strong>Interactive inspection &amp; training data:</strong> Every sequence is published as a 3D Rerun recording, alongside the Perpetua synthetic generator and metric 3D trajectories for 5,371 robot episodes.</li>
   </ul>
-  <figure class="overview-fig">
-    <img src="assets/splits.jpg" alt="Examples from the seven TAPVid-MV subsets showing multi-view frames, ground-truth 3D point tracks, and camera trajectories." loading="lazy">
-    <figcaption>Sample frames, ground-truth point tracks, and camera trajectories across the seven TAPVid-MV subsets.</figcaption>
-  </figure>
+  <div class="subset-showcase" id="subset-showcase">
+    <div class="card-grid" id="subset-primary"></div>
+    <div class="extra-cards" id="subset-extra"></div>
+    <div class="card-toolbar">
+      <button class="mini-btn" id="subset-expand" type="button">Show all 7 subsets (+4)</button>
+      <button class="mini-btn" id="subset-playall" type="button">Play all (0.5&times;)</button>
+    </div>
+    <p class="caption">Hover or tap any subset to preview synchronized multi-view 3D point tracks at 0.5&times; speed (solid = visible, ring = occluded).</p>
+  </div>
 </section>
 
 <section id="videos">
@@ -610,6 +704,90 @@ footer {
       navigator.clipboard.writeText(bibtexEl.textContent).then(function () {
         copyBtn.textContent = "Copied";
         setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
+      });
+    });
+  }
+
+  // Static-first subset cards: play in 0.5x slo-mo on hover/tap or Play all.
+  var primaryEl = document.getElementById("subset-primary");
+  var extraEl = document.getElementById("subset-extra");
+  var expandBtn = document.getElementById("subset-expand");
+  var playAllBtn = document.getElementById("subset-playall");
+  if (primaryEl && extraEl && expandBtn && playAllBtn) {
+    var subsets = [
+      { id: "droid",     name: "DROID",     domain: "Robot manipulation",      meta: "50 seq · 3 views · 1/3 move (0.9 m)", primary: true },
+      { id: "hi4d",      name: "Hi4D",      domain: "Two-person interaction",  meta: "48 seq · 8 views · 4/8 move (6.0 m)", primary: true },
+      { id: "waymo",     name: "Waymo",     domain: "Driving",                 meta: "50 seq · 3 views · all move (60.7 m)", primary: true },
+      { id: "egoexo4d",  name: "Ego-Exo4D", domain: "Sporting activities",     meta: "18 seq · 3 views · 1/3 move (5.9 m)", primary: false },
+      { id: "harmony4d", name: "Harmony4D", domain: "Close human interaction", meta: "29 seq · 4 views · 2/4 move (15.4 m)", primary: false },
+      { id: "pace",      name: "PACE",      domain: "Tabletop objects",        meta: "68 seq · 3 views · all move (3.0 m)", primary: false },
+      { id: "perpetua",  name: "Perpetua",  domain: "Synthetic indoor",        meta: "21 seq · 4 views · all move (17.8 m)", primary: false }
+    ];
+    var playingAll = false;
+    var cards = [];
+
+    function setCardState(card, play) {
+      var vid = card.querySelector("video");
+      var badge = card.querySelector(".card-badge");
+      if (play) {
+        vid.playbackRate = 0.5;
+        vid.play().catch(function () {});
+        badge.textContent = "0.5\u00d7 slo-mo";
+      } else {
+        vid.pause();
+        badge.textContent = "Hover to play";
+      }
+    }
+
+    subsets.forEach(function (sub) {
+      var card = document.createElement("div");
+      card.className = "subset-card";
+      card.tabIndex = 0;
+      card.setAttribute("aria-label", sub.name + " multi-view 3D tracks preview");
+      card.innerHTML =
+        '<div class="card-media">' +
+          '<video muted loop playsinline preload="none" poster="assets/clips/' + sub.id + '_poster.jpg">' +
+            '<source src="assets/clips/' + sub.id + '.mp4" type="video/mp4">' +
+          '</video>' +
+          '<span class="card-badge">Hover to play</span>' +
+        '</div>' +
+        '<div class="card-info">' +
+          '<div class="card-title"><span>' + sub.name + '</span><span class="card-domain">' + sub.domain + '</span></div>' +
+          '<div class="card-stats">' + sub.meta + '</div>' +
+        '</div>';
+      var vid = card.querySelector("video");
+      vid.addEventListener("loadedmetadata", function () { vid.playbackRate = 0.5; });
+      card.addEventListener("mouseenter", function () { setCardState(card, true); });
+      card.addEventListener("mouseleave", function () { if (!playingAll) setCardState(card, false); });
+      card.addEventListener("click", function () { setCardState(card, vid.paused); });
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setCardState(card, vid.paused);
+        }
+      });
+      cards.push(card);
+      (sub.primary ? primaryEl : extraEl).appendChild(card);
+    });
+
+    expandBtn.addEventListener("click", function () {
+      var open = extraEl.classList.toggle("open");
+      expandBtn.textContent = open ? "Hide extra subsets" : "Show all 7 subsets (+4)";
+      if (open && playingAll) {
+        extraEl.querySelectorAll(".subset-card").forEach(function (c) { setCardState(c, true); });
+      } else if (!open) {
+        extraEl.querySelectorAll(".subset-card").forEach(function (c) { setCardState(c, false); });
+      }
+    });
+
+    playAllBtn.addEventListener("click", function () {
+      playingAll = !playingAll;
+      playAllBtn.textContent = playingAll ? "Pause all" : "Play all (0.5\u00d7)";
+      playAllBtn.classList.toggle("active", playingAll);
+      cards.forEach(function (c) {
+        if (!playingAll || c.parentElement === primaryEl || extraEl.classList.contains("open")) {
+          setCardState(c, playingAll);
+        }
       });
     });
   }
