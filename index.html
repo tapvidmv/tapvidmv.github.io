@@ -190,24 +190,21 @@ ul.overview-list strong {
   font-weight: 700;
 }
 
-/* subset preview strip */
+/* subset preview carousel */
 .subset-showcase { margin-top: 1.5rem; }
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.card-track {
+  display: flex;
   gap: .85rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding-bottom: 2px;
 }
-.extra-cards {
-  margin-top: .85rem;
-  display: none;
-  grid-template-columns: repeat(2, 1fr);
-  gap: .85rem;
-}
-.extra-cards.open { display: grid; }
-@media (max-width: 760px) {
-  .card-grid, .extra-cards { grid-template-columns: 1fr; }
-}
+.card-track::-webkit-scrollbar { display: none; }
 .subset-card {
+  flex: 0 0 calc((100% - 1.7rem) / 3);
+  scroll-snap-align: start;
   border: 1px solid var(--line);
   border-radius: 7px;
   overflow: hidden;
@@ -215,7 +212,28 @@ ul.overview-list strong {
   cursor: pointer;
   transition: border-color .15s ease;
 }
+@media (max-width: 760px) {
+  .subset-card { flex: 0 0 calc((100% - .85rem) / 2); }
+}
+@media (max-width: 520px) {
+  .subset-card { flex: 0 0 86%; }
+}
 .subset-card:hover, .subset-card:focus-visible { border-color: var(--accent); }
+.carousel-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.carousel-status {
+  font-size: .8rem;
+  color: var(--muted);
+  margin-left: .25rem;
+}
+.mini-btn:disabled {
+  opacity: .38;
+  cursor: default;
+}
+.mini-btn:disabled:hover { border-color: var(--line); }
 .card-media {
   position: relative;
   background: #15161B;
@@ -428,10 +446,13 @@ footer {
     <li><strong>Interactive inspection &amp; training data:</strong> Every sequence is published as a 3D Rerun recording, alongside the Perpetua synthetic generator and metric 3D trajectories for 5,371 robot episodes.</li>
   </ul>
   <div class="subset-showcase" id="subset-showcase">
-    <div class="card-grid" id="subset-primary"></div>
-    <div class="extra-cards" id="subset-extra"></div>
+    <div class="card-track" id="subset-track" role="region" aria-label="TAPVid-MV subsets"></div>
     <div class="card-toolbar">
-      <button class="mini-btn" id="subset-expand" type="button">Show all 7 subsets (+4)</button>
+      <div class="carousel-nav">
+        <button class="mini-btn" id="subset-prev" type="button" aria-label="Scroll left">&larr;</button>
+        <button class="mini-btn" id="subset-next" type="button" aria-label="Scroll right">&rarr;</button>
+        <span class="mono carousel-status" id="subset-status">1–3 / 7</span>
+      </div>
       <button class="mini-btn" id="subset-playall" type="button">Play all (0.5&times;)</button>
     </div>
     <p class="caption">Hover or tap any subset to preview synchronized multi-view 3D point tracks at 0.5&times; speed (solid = visible, ring = occluded).</p>
@@ -713,20 +734,21 @@ footer {
     });
   }
 
-  // Static-first subset cards: play in 0.5x slo-mo on hover/tap or Play all.
-  var primaryEl = document.getElementById("subset-primary");
-  var extraEl = document.getElementById("subset-extra");
-  var expandBtn = document.getElementById("subset-expand");
+  // Static-first horizontal subset carousel: play in 0.5x slo-mo on hover/tap or Play all.
+  var trackEl = document.getElementById("subset-track");
+  var prevBtn = document.getElementById("subset-prev");
+  var nextBtn = document.getElementById("subset-next");
+  var statusEl = document.getElementById("subset-status");
   var playAllBtn = document.getElementById("subset-playall");
-  if (primaryEl && extraEl && expandBtn && playAllBtn) {
+  if (trackEl && prevBtn && nextBtn && playAllBtn) {
     var subsets = [
-      { id: "droid",     name: "DROID",     domain: "Robot manipulation",      meta: "50 seq · 3 views · 1/3 move (0.9 m)", primary: true },
-      { id: "hi4d",      name: "Hi4D",      domain: "Two-person interaction",  meta: "48 seq · 8 views · 4/8 move (6.0 m)", primary: true },
-      { id: "waymo",     name: "Waymo",     domain: "Driving",                 meta: "50 seq · 3 views · all move (60.7 m)", primary: true },
-      { id: "egoexo4d",  name: "Ego-Exo4D", domain: "Sporting activities",     meta: "18 seq · 3 views · 1/3 move (5.9 m)", primary: false },
-      { id: "harmony4d", name: "Harmony4D", domain: "Close human interaction", meta: "29 seq · 4 views · 2/4 move (15.4 m)", primary: false },
-      { id: "pace",      name: "PACE",      domain: "Tabletop objects",        meta: "68 seq · 3 views · all move (3.0 m)", primary: false },
-      { id: "perpetua",  name: "Perpetua",  domain: "Synthetic indoor",        meta: "21 seq · 4 views · all move (17.8 m)", primary: false }
+      { id: "droid",     name: "DROID",     domain: "Robot manipulation",      meta: "50 seq · 3 views · 1/3 move (0.9 m)" },
+      { id: "hi4d",      name: "Hi4D",      domain: "Two-person interaction",  meta: "48 seq · 8 views · 4/8 move (6.0 m)" },
+      { id: "waymo",     name: "Waymo",     domain: "Driving",                 meta: "50 seq · 3 views · all move (60.7 m)" },
+      { id: "egoexo4d",  name: "Ego-Exo4D", domain: "Sporting activities",     meta: "18 seq · 3 views · 1/3 move (5.9 m)" },
+      { id: "harmony4d", name: "Harmony4D", domain: "Close human interaction", meta: "29 seq · 4 views · 2/4 move (15.4 m)" },
+      { id: "pace",      name: "PACE",      domain: "Tabletop objects",        meta: "68 seq · 3 views · all move (3.0 m)" },
+      { id: "perpetua",  name: "Perpetua",  domain: "Synthetic indoor",        meta: "21 seq · 4 views · all move (17.8 m)" }
     ];
     var playingAll = false;
     var cards = [];
@@ -772,28 +794,44 @@ footer {
         }
       });
       cards.push(card);
-      (sub.primary ? primaryEl : extraEl).appendChild(card);
+      trackEl.appendChild(card);
     });
 
-    expandBtn.addEventListener("click", function () {
-      var open = extraEl.classList.toggle("open");
-      expandBtn.textContent = open ? "Hide extra subsets" : "Show all 7 subsets (+4)";
-      if (open && playingAll) {
-        extraEl.querySelectorAll(".subset-card").forEach(function (c) { setCardState(c, true); });
-      } else if (!open) {
-        extraEl.querySelectorAll(".subset-card").forEach(function (c) { setCardState(c, false); });
+    function stepSize() {
+      if (!cards.length) return 300;
+      var style = getComputedStyle(trackEl);
+      var gap = parseFloat(style.columnGap || style.gap) || 0;
+      return cards[0].getBoundingClientRect().width + gap;
+    }
+
+    function updateNav() {
+      var maxScroll = trackEl.scrollWidth - trackEl.clientWidth;
+      prevBtn.disabled = trackEl.scrollLeft <= 2;
+      nextBtn.disabled = trackEl.scrollLeft >= maxScroll - 2;
+      if (statusEl && cards.length) {
+        var step = stepSize();
+        var visible = Math.max(1, Math.round((trackEl.clientWidth + 14) / step));
+        var first = Math.min(cards.length - visible + 1, Math.round(trackEl.scrollLeft / step) + 1);
+        var last = Math.min(cards.length, first + visible - 1);
+        statusEl.textContent = (first === last ? first : first + "\u2013" + last) + " / " + cards.length;
       }
+    }
+
+    prevBtn.addEventListener("click", function () {
+      trackEl.scrollBy({ left: -stepSize(), behavior: "smooth" });
     });
+    nextBtn.addEventListener("click", function () {
+      trackEl.scrollBy({ left: stepSize(), behavior: "smooth" });
+    });
+    trackEl.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav);
+    updateNav();
 
     playAllBtn.addEventListener("click", function () {
       playingAll = !playingAll;
       playAllBtn.textContent = playingAll ? "Pause all" : "Play all (0.5\u00d7)";
       playAllBtn.classList.toggle("active", playingAll);
-      cards.forEach(function (c) {
-        if (!playingAll || c.parentElement === primaryEl || extraEl.classList.contains("open")) {
-          setCardState(c, playingAll);
-        }
-      });
+      cards.forEach(function (c) { setCardState(c, playingAll); });
     });
   }
 })();
