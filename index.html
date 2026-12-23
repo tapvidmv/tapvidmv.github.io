@@ -192,7 +192,14 @@ ul.overview-list strong {
 
 /* subset preview carousel */
 .subset-showcase { margin-top: 1.5rem; }
+.carousel-wrap {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
 .card-track {
+  flex: 1;
+  min-width: 0;
   display: flex;
   gap: .85rem;
   overflow-x: auto;
@@ -202,6 +209,29 @@ ul.overview-list strong {
   padding-bottom: 2px;
 }
 .card-track::-webkit-scrollbar { display: none; }
+.carousel-arrow {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 1rem/1 "Source Sans 3", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.carousel-arrow:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.carousel-arrow:disabled {
+  opacity: .28;
+  cursor: default;
+}
 .subset-card {
   flex: 0 0 calc((100% - 1.7rem) / 3);
   scroll-snap-align: start;
@@ -217,23 +247,9 @@ ul.overview-list strong {
 }
 @media (max-width: 520px) {
   .subset-card { flex: 0 0 86%; }
+  .carousel-arrow { width: 1.75rem; height: 1.75rem; font-size: .9rem; }
 }
 .subset-card:hover, .subset-card:focus-visible { border-color: var(--accent); }
-.carousel-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-}
-.carousel-status {
-  font-size: .8rem;
-  color: var(--muted);
-  margin-left: .25rem;
-}
-.mini-btn:disabled {
-  opacity: .38;
-  cursor: default;
-}
-.mini-btn:disabled:hover { border-color: var(--line); }
 .card-media {
   position: relative;
   background: #15161B;
@@ -446,16 +462,15 @@ footer {
     <li><strong>Interactive inspection &amp; training data:</strong> Every sequence is published as a 3D Rerun recording, alongside the Perpetua synthetic generator and metric 3D trajectories for 5,371 robot episodes.</li>
   </ul>
   <div class="subset-showcase" id="subset-showcase">
-    <div class="card-track" id="subset-track" role="region" aria-label="TAPVid-MV subsets"></div>
+    <div class="carousel-wrap">
+      <button class="carousel-arrow" id="subset-prev" type="button" aria-label="Scroll left">&larr;</button>
+      <div class="card-track" id="subset-track" role="region" aria-label="TAPVid-MV subsets"></div>
+      <button class="carousel-arrow" id="subset-next" type="button" aria-label="Scroll right">&rarr;</button>
+    </div>
     <div class="card-toolbar">
-      <div class="carousel-nav">
-        <button class="mini-btn" id="subset-prev" type="button" aria-label="Scroll left">&larr;</button>
-        <button class="mini-btn" id="subset-next" type="button" aria-label="Scroll right">&rarr;</button>
-        <span class="mono carousel-status" id="subset-status">1–3 / 7</span>
-      </div>
+      <span class="caption" style="margin:0;text-align:left">Hover or tap any subset to preview synchronized multi-view 3D point tracks at 0.5&times; speed (solid = visible, ring = occluded).</span>
       <button class="mini-btn" id="subset-playall" type="button">Play all (0.5&times;)</button>
     </div>
-    <p class="caption">Hover or tap any subset to preview synchronized multi-view 3D point tracks at 0.5&times; speed (solid = visible, ring = occluded).</p>
   </div>
 </section>
 
@@ -738,7 +753,6 @@ footer {
   var trackEl = document.getElementById("subset-track");
   var prevBtn = document.getElementById("subset-prev");
   var nextBtn = document.getElementById("subset-next");
-  var statusEl = document.getElementById("subset-status");
   var playAllBtn = document.getElementById("subset-playall");
   if (trackEl && prevBtn && nextBtn && playAllBtn) {
     var subsets = [
@@ -808,13 +822,6 @@ footer {
       var maxScroll = trackEl.scrollWidth - trackEl.clientWidth;
       prevBtn.disabled = trackEl.scrollLeft <= 2;
       nextBtn.disabled = trackEl.scrollLeft >= maxScroll - 2;
-      if (statusEl && cards.length) {
-        var step = stepSize();
-        var visible = Math.max(1, Math.round((trackEl.clientWidth + 14) / step));
-        var first = Math.min(cards.length - visible + 1, Math.round(trackEl.scrollLeft / step) + 1);
-        var last = Math.min(cards.length, first + visible - 1);
-        statusEl.textContent = (first === last ? first : first + "\u2013" + last) + " / " + cards.length;
-      }
     }
 
     prevBtn.addEventListener("click", function () {
